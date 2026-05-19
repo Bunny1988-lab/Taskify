@@ -1,0 +1,22 @@
+{
+  "name": "Taskify - Smart Task Manager",
+  "short_name": "Taskify",
+  "description": "A premium, smart task manager for ultimate productivity.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#18181b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://ui-avatars.com/api/?name=Taskify&background=18181b&color=fff&size=192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://ui-avatars.com/api/?name=Taskify&background=18181b&color=fff&size=512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

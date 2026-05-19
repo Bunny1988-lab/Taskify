@@ -1,0 +1,59 @@
+{
+  "name": "taskify",
+  "version": "1.0.0",
+  "description": "Taskify - Premium Smart Task Manager",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64",
+    "dist-portable": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.taskify.app",
+    "productName": "Taskify",
+    "copyright": "Copyright © 2026 Taskify",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Taskify"
+    },
+    "files": [
+      "**/*",
+      "!build/**",
+      "!*.bat",
+      "!*.md",
+      "!node_modules/.cache/**"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    }
+  },
+  "devDependencies": {
+    "electron": "^29.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "author": "Taskify Team",
+  "license": "MIT"
+}

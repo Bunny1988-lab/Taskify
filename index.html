@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#18181b">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="https://ui-avatars.com/api/?name=Taskify&background=18181b&color=fff&size=192">
+    <title>Smart Task Manager</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons (Boxicons) -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Identity Services (OAuth 2.0 Client SDK) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body data-theme="light">
+    
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="splash-screen hidden">
+        <div class="splash-content">
+            <i class='bx bx-check-double splash-logo'></i>
+            <h2 id="splash-quote" class="splash-quote">"Focus on being productive instead of busy."</h2>
+            <p id="splash-author" class="splash-author">- Tim Ferriss</p>
+        </div>
+    </div>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="login-overlay hidden">
+        <!-- Floating background elements -->
+        <div class="login-bg-blob blob-1"></div>
+        <div class="login-bg-blob blob-2"></div>
+        <div class="login-bg-blob blob-3"></div>
+        
+        <div class="login-card">
+            <!-- Left Branding Side -->
+            <div class="login-brand">
+                <div class="login-brand-logo">
+                    <i class='bx bx-check-double'></i>
+                </div>
+                <h2>Taskify</h2>
+                <p>Your intelligent workspace for peak performance.</p>
+                
+                <div class="login-features">
+                    <div class="login-feature-item">
+                        <div class="feature-icon"><i class='bx bx-bar-chart-alt-2'></i></div>
+                        <div>
+                            <span class="feature-title">Smart Analytics</span>
+                            <span class="feature-desc">Track productivity trends</span>
+                        </div>
+                    </div>
+                    <div class="login-feature-item">
+                        <div class="feature-icon"><i class='bx bx-timer'></i></div>
+                        <div>
+                            <span class="feature-title">Focus Timer</span>
+                            <span class="feature-desc">Pomodoro & Zen mode</span>
+                        </div>
+                    </div>
+                    <div class="login-feature-item">
+                        <div class="feature-icon"><i class='bx bx-trophy'></i></div>
+                        <div>
+                            <span class="feature-title">Gamified Progress</span>
+                            <span class="feature-desc">XP, levels & streaks</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-pill">
+                    <i class='bx bx-shield-check'></i> Private & Secure — Stored Locally
+                </div>
+            </div>
+            
+            <!-- Right Form Side -->
+            <div class="login-form-container">
+                <!-- Auth Tabs -->
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
+                    <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+                    <div class="auth-tab-indicator"></div>
+                </div>
+
+                <!-- Sign In Form -->
+                <div id="auth-signin" class="auth-form active">
+                    <div class="login-header">
+                        <h2>Welcome back</h2>
+                        <p>Enter your details to continue</p>
+                    </div>
+                    <form id="login-form" novalidate>
+                        <div class="form-group">
+                            <label for="login-email">Email Address</label>
+                            <div class="input-with-icon">
+                                <i class='bx bx-envelope'></i>
+                                <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+                            </div>
+                            <span class="field-error" id="signin-email-err"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="input-with-icon has-toggle">
+                                <i class='bx bx-lock-alt'></i>
+                                <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password">
+                                <button type="button" class="toggle-password" onclick="togglePwd('login-password', this)">
+                                    <i class='bx bx-hide'></i>
+                                </button>
+                            </div>
+                            <span class="field-error" id="signin-pwd-err"></span>
+                        </div>
+                        <div class="form-remember">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="remember-me">
+                                <span class="custom-checkbox"></span>
+                                Remember me
+                            </label>
+                            <a href="#" class="forgot-link" onclick="showForgotMsg()">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="btn-primary login-btn" id="signin-btn">
+                            <span>Sign In</span> <i class='bx bx-right-arrow-alt'></i>
+                        </button>
+                        
+                        <div id="google-native-signin-container" style="margin-bottom: 12px;"></div>
+
+                        <div class="auth-separator">
+                            <span>or continue with</span>
+                        </div>
+                        
+                        <div class="social-login-grid">
+                            <button type="button" class="btn-social" onclick="handleSocialLogin('Google')">
+                                <i class='bx bxl-google' style="color: #ea4335;"></i>
+                                <span>Google</span>
+                            </button>
+                            <button type="button" class="btn-social" onclick="handleSocialLogin('GitHub')">
+                                <i class='bx bxl-github' style="color: var(--cf-text-primary);"></i>
+                                <span>GitHub</span>
+                            </button>
+                        </div>
+
+                        <p class="auth-switch-hint">Don't have an account? <a href="#" onclick="switchAuthTab('signup')">Sign up free</a></p>
+                    </form>
+                </div>
+
+                <!-- Sign Up Form -->
+                <div id="auth-signup" class="auth-form">
+                    <div class="login-header">
+                        <h2>Create account</h2>
+                        <p>Start your productivity journey today</p>
+                    </div>
+                    <form id="signup-form" novalidate>
+                        <div class="form-group">
+                            <label for="signup-name">Full Name</label>
+                            <div class="input-with-icon">
+                                <i class='bx bx-user'></i>
+                                <input type="text" id="signup-name" placeholder="John Doe" autocomplete="name">
+                            </div>
+                            <span class="field-error" id="signup-name-err"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-email">Email Address</label>
+                            <div class="input-with-icon">
+                                <i class='bx bx-envelope'></i>
+                                <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email">
+                            </div>
+                            <span class="field-error" id="signup-email-err"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-password">Create Password</label>
+                            <div class="input-with-icon has-toggle">
+                                <i class='bx bx-lock-alt'></i>
+                                <input type="password" id="signup-password" placeholder="Min. 6 characters" autocomplete="new-password" oninput="updateStrengthBar(this.value); checkPasswordMatch()">
+                                <button type="button" class="toggle-password" onclick="togglePwd('signup-password', this)">
+                                    <i class='bx bx-hide'></i>
+                                </button>
+                            </div>
+                            <div class="password-strength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill" id="strength-fill"></div>
+                                </div>
+                                <span class="strength-label" id="strength-label">Enter a password</span>
+                            </div>
+                            <span class="field-error" id="signup-pwd-err"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-confirm-password">Confirm Password</label>
+                            <div class="input-with-icon has-toggle">
+                                <i class='bx bx-lock-check'></i>
+                                <input type="password" id="signup-confirm-password" placeholder="Re-enter your password" autocomplete="new-password" oninput="checkPasswordMatch()">
+                                <button type="button" class="toggle-password" onclick="togglePwd('signup-confirm-password', this)">
+                                    <i class='bx bx-hide'></i>
+                                </button>
+                            </div>
+                            <span class="field-error" id="signup-confirm-err"></span>
+                        </div>
+                        <button type="submit" class="btn-primary login-btn" id="signup-btn">
+                            <span>Create Account</span> <i class='bx bx-rocket'></i>
+                        </button>
+                        
+                        <div id="google-native-signup-container" style="margin-bottom: 12px;"></div>
+
+                        <div class="auth-separator">
+                            <span>or continue with</span>
+                        </div>
+                        
+                        <div class="social-login-grid">
+                            <button type="button" class="btn-social" onclick="handleSocialLogin('Google')">
+                                <i class='bx bxl-google' style="color: #ea4335;"></i>
+                                <span>Google</span>
+                            </button>
+                            <button type="button" class="btn-social" onclick="handleSocialLogin('GitHub')">
+                                <i class='bx bxl-github' style="color: var(--cf-text-primary);"></i>
+                                <span>GitHub</span>
+                            </button>
+                        </div>
+
+                        <p class="auth-switch-hint">Already have an account? <a href="#" onclick="switchAuthTab('signin')">Sign in</a></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Zen Focus Mode Overlay -->
+    <div id="zen-overlay" class="zen-overlay hidden">
+        <div class="zen-bg-blur"></div>
+        
+        <!-- Glowing dynamic background blobs for space-themed Zen mode -->
+        <div class="zen-bg-blob zen-blob-1"></div>
+        <div class="zen-bg-blob zen-blob-2"></div>
+        <div class="zen-bg-blob zen-blob-3"></div>
+        
+        <div class="zen-content">
+            <button id="btn-exit-zen" class="btn-exit-zen"><i class='bx bx-x'></i> Exit Zen Mode</button>
+            <div class="zen-timer-large" id="zen-timer-display">25:00</div>
+            <div class="zen-task-info">
+                <h2 id="zen-task-title">Focusing on Deep Work</h2>
+                <div class="zen-subtasks" id="zen-subtasks-list">
+                    <!-- Subtasks will appear here -->
+                </div>
+            </div>
+            <div class="zen-soundscape-controls">
+                <button class="sound-btn" data-sound="rain" title="Relaxing Rain"><i class='bx bx-cloud-rain'></i><span>Relaxing Rain</span></button>
+                <button class="sound-btn" data-sound="waves" title="Ocean Waves"><i class='bx bx-water'></i><span>Ocean Waves</span></button>
+                <button class="sound-btn" data-sound="forest" title="Forest Ambience"><i class='bx bx-leaf'></i><span>Forest Ambience</span></button>
+                <button class="sound-btn" data-sound="relaxing" title="Relaxing Music"><i class='bx bx-music'></i><span>Relaxing Music</span></button>
+                <button class="sound-btn" id="btn-upload-local-sound" title="Play Any Downloaded Sound"><i class='bx bx-upload'></i><span>Upload Audio</span></button>
+                <button class="sound-btn active" data-sound="none" title="Silence"><i class='bx bx-volume-mute'></i><span>Silence</span></button>
+            </div>
+            <input type="file" id="local-sound-uploader" accept="audio/*" style="display: none;" />
+        </div>
+        
+        <!-- Audio elements -->
+        <audio id="audio-rain" loop src="relaxing rain.mp3"></audio>
+        <audio id="audio-waves" loop src="waves music.mp3"></audio>
+        <audio id="audio-forest" loop src="forest music.mp3"></audio>
+        <audio id="audio-relaxing" loop src="relaxing music.mp3"></audio>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <i class='bx bx-check-double logo-icon'></i>
+            <h2>Taskify</h2>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-target="dashboard">
+                <i class='bx bx-grid-alt'></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-target="tasks">
+                <i class='bx bx-task'></i>
+                <span>Tasks</span>
+            </a>
+            <a href="#" class="nav-item" data-target="analytics">
+                <i class='bx bx-bar-chart-alt-2'></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="nav-item" data-target="calendar">
+                <i class='bx bx-calendar-event'></i>
+                <span>Calendar</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-zen-mode" title="Enter Zen Focus Mode">
+                <i class='bx bx-spa'></i>
+                <span>Zen Mode</span>
+            </a>
+            <a href="#" class="nav-item" data-target="profile">
+                <i class='bx bx-user'></i>
+                <span>Profile</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-widgets">
+            <!-- Pomodoro Timer Widget -->
+            <div class="pomodoro-widget">
+                <div class="pomo-header">
+                    <i class='bx bx-timer'></i>
+                    <span>Focus Timer</span>
+                </div>
+                <div class="pomo-display-wrapper">
+                    <div class="pomo-display" id="pomo-time" title="Click to edit focus duration">25:00</div>
+                    <input type="number" id="pomo-duration-input" class="pomo-duration-input hidden" min="1" max="180" value="25">
+                    <button id="pomo-edit-btn" title="Edit Duration" class="pomo-edit-btn"><i class='bx bx-edit-alt'></i></button>
+                </div>
+                <div class="focus-task-display hidden" id="focus-task-display">Focusing on: <br><strong>None</strong></div>
+                <div class="pomo-controls">
+                    <button id="pomo-start" title="Start/Pause"><i class='bx bx-play'></i></button>
+                    <button id="pomo-reset" title="Reset"><i class='bx bx-reset'></i></button>
+                    <button id="pomo-zen" title="Enter Zen Focus Mode"><i class='bx bx-spa'></i></button>
+                </div>
+            </div>
+
+            <!-- Dark Mode Toggle -->
+            <div class="theme-toggle">
+                <i class='bx bx-moon'></i>
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="theme-switch">
+                    <span class="slider round"></span>
+                </label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="search-bar">
+                <i class='bx bx-search'></i>
+                <input type="text" id="global-search" placeholder="Search tasks...">
+            </div>
+            <div class="topbar-right">
+                <button class="btn-primary" id="btn-add-task-top">+ New Task</button>
+                <div class="notification-icon" id="notification-bell">
+                    <i class='bx bx-bell'></i>
+                    <span class="badge hidden" id="notification-badge">0</span>
+                </div>
+                <div id="streak-badge" class="streak-badge">
+                    <i class='bx bxs-hot'></i> 1 Day Streak
+                </div>
+                <div class="xp-badge-topbar">
+                    <span id="topbar-level">Lvl 1</span>
+                </div>
+                <div class="user-avatar">
+                    <img id="topbar-avatar" src="https://ui-avatars.com/api/?name=User&background=27272a&color=fff" alt="User">
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Views Container -->
+        <div class="views-container">
+            
+            <!-- Dashboard View -->
+            <section id="view-dashboard" class="view active">
+                <div class="view-header">
+                    <h1>Dashboard</h1>
+                    <p class="current-date" id="dashboard-date"></p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="card progress-card stagger-1">
+                        <h3>Daily Progress</h3>
+                        <div class="progress-tracker">
+                            <div class="circular-progress" id="circular-progress">
+                                <span class="progress-value" id="progress-value">0%</span>
+                            </div>
+                            <p id="progress-text">0 of 0 tasks completed</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card summary-card stagger-2">
+                        <h3>Overview</h3>
+                        <div class="summary-stats">
+                            <div class="stat-box stagger-3">
+                                <i class='bx bx-list-ul'></i>
+                                <span class="stat-number" id="stat-total">0</span>
+                                <span class="stat-label">Total Tasks</span>
+                            </div>
+                            <div class="stat-box stagger-4">
+                                <i class='bx bx-check-circle'></i>
+                                <span class="stat-number" id="stat-completed">0</span>
+                                <span class="stat-label">Completed</span>
+                            </div>
+                            <div class="stat-box stagger-5">
+                                <i class='bx bx-time-five'></i>
+                                <span class="stat-number" id="stat-pending">0</span>
+                                <span class="stat-label">Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-tasks-section">
+                    <h3>Upcoming Tasks</h3>
+                    <div class="task-list" id="upcoming-task-list">
+                        <!-- Upcoming Tasks Injected Here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks View -->
+            <section id="view-tasks" class="view">
+                <div class="view-header">
+                    <h1>All Tasks</h1>
+                </div>
+
+                <div class="task-controls">
+                    <div class="filters">
+                        <select id="filter-status">
+                            <option value="all">All Status</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                        </select>
+                        <select id="filter-priority">
+                            <option value="all">All Priority</option>
+                            <option value="high">High Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="low">Low Priority</option>
+                        </select>
+                        <select id="filter-category">
+                            <option value="all">All Categories</option>
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Study">Study</option>
+                            <option value="Health">Health</option>
+                        </select>
+                    </div>
+                    <div class="sort">
+                        <select id="sort-tasks">
+                            <option value="recent">Recently Added</option>
+                            <option value="dueDate">Due Date</option>
+                            <option value="priority">Priority</option>
+                            <option value="alphabetical">Alphabetical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="empty-state hidden" id="empty-state">
+                    <i class='bx bx-list-minus empty-icon'></i>
+                    <h3>No tasks found</h3>
+                    <p>Looks like you have a free day! Add a task to get started.</p>
+                    <div class="empty-action-chips">
+                        <button class="chip-btn" onclick="quickAdd('Review Presentation', 'High', 'Work')">⚡ Review Presentation</button>
+                        <button class="chip-btn" onclick="quickAdd('Read 10 pages', 'Medium', 'Personal')">📚 Read 10 Pages</button>
+                        <button class="chip-btn" onclick="quickAdd('Drink water', 'Low', 'Health')">💧 Drink Water</button>
+                    </div>
+                    <button class="btn-primary" id="btn-add-task-empty">Add Custom Task</button>
+                </div>
+                
+                <div class="empty-state hidden" id="search-empty-state">
+                    <i class='bx bx-search-alt-2 empty-icon'></i>
+                    <h3>No matching tasks</h3>
+                    <p>Try adjusting your search or filters.</p>
+                </div>
+
+                <ul class="task-list" id="main-task-list">
+                    <!-- Tasks Injected Here -->
+                </ul>
+            </section>
+
+            <!-- Analytics View -->
+            <section id="view-analytics" class="view">
+                <div class="view-header">
+                    <h1>Analytics</h1>
+                    <p>Track your productivity over time.</p>
+                </div>
+                <div class="analytics-grid">
+                    <div class="card stat-card">
+                        <h3>Completion Rate</h3>
+                        <div class="huge-number" id="analytics-rate">0%</div>
+                    </div>
+                    <div class="card stat-card">
+                        <h3>Focus Time</h3>
+                        <div class="huge-number" id="analytics-focus">0m</div>
+                    </div>
+                    <div class="card full-width">
+                        <h3>Tasks by Category</h3>
+                        <div class="category-bars" id="category-stats">
+                            <!-- Bars injected here -->
+                        </div>
+                    </div>
+                    <div class="card full-width">
+                        <h3>Activity (Last 7 Days)</h3>
+                        <div class="chart-container" style="position: relative; height:300px; width:100%; margin-top: 20px;">
+                            <canvas id="weekly-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card full-width">
+                    <h3>Productivity Heatmap (Last 30 Days)</h3>
+                    <div id="productivity-heatmap" class="heatmap-container">
+                        <!-- Heatmap generated via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar View -->
+            <section id="view-calendar" class="view">
+                <div class="view-header">
+                    <h1>Calendar</h1>
+                    <div class="calendar-controls">
+                        <button id="cal-prev"><i class='bx bx-chevron-left'></i></button>
+                        <h3 id="cal-month-year">May 2026</h3>
+                        <button id="cal-next"><i class='bx bx-chevron-right'></i></button>
+                    </div>
+                </div>
+                <div class="card calendar-card">
+                    <div class="calendar-grid-header">
+                        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                    </div>
+                    <div id="calendar-days" class="calendar-days-grid">
+                        <!-- Calendar days injected here -->
+                    </div>
+                </div>
+                
+                <!-- Selected Day Tasks Panel -->
+                <div id="calendar-day-tasks" class="card calendar-tasks-card hidden">
+                    <div class="cal-tasks-header">
+                        <h3>Tasks for <span id="cal-selected-date-label">Selected Date</span></h3>
+                        <button class="btn-icon close-cal-tasks" onclick="closeCalendarDayTasks()" title="Close Panel"><i class='bx bx-x'></i></button>
+                    </div>
+                    <ul class="task-list" id="cal-day-task-list">
+                        <!-- Selected date tasks will be rendered here dynamically -->
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Profile View -->
+            <section id="view-profile" class="view">
+                <div class="view-header">
+                    <h1>Profile Settings</h1>
+                </div>
+                <div class="card profile-card">
+                    <div class="profile-header">
+                        <img id="profile-avatar" src="https://ui-avatars.com/api/?name=User&background=27272a&color=fff&size=100" alt="User" class="profile-avatar">
+                        <div class="profile-info">
+                            <h2 id="profile-name">User Name</h2>
+                            <p id="profile-email">user@example.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Gamification Card -->
+                    <div class="gamification-stats">
+                        <div class="xp-status">
+                            <div class="xp-level-badge">
+                                <span class="lvl-label">Level</span>
+                                <span class="lvl-number" id="profile-lvl-num">1</span>
+                            </div>
+                            <div class="xp-progress-container">
+                                <div class="xp-progress-bar">
+                                    <div class="xp-progress-fill" id="xp-progress-fill"></div>
+                                </div>
+                                <p class="xp-text" id="xp-text">0 / 500 XP to Level 2</p>
+                            </div>
+                        </div>
+                        <div class="total-stats-row">
+                            <div class="stat-item">
+                                <i class='bx bx-trophy'></i>
+                                <div class="stat-val-group">
+                                    <span class="stat-val" id="total-completed-count">0</span>
+                                    <span class="stat-name">Lifetime Tasks</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-actions" style="flex-wrap: wrap;">
+                        <button class="btn-primary" id="btn-install-app" onclick="triggerInstallPrompt()" style="display:flex;align-items:center;gap:8px;" class="hidden"><i class='bx bx-download'></i> Install App</button>
+                        <button class="btn-primary" id="btn-load-demo"><i class='bx bx-data'></i> Load Demo Data</button>
+                        <button class="btn-outline" id="btn-export-data"><i class='bx bx-download'></i> Export Data</button>
+                        <button class="btn-outline" id="btn-clear-data">Logout / Clear Data</button>
+                        <button class="btn-outline" id="btn-request-notif">Enable Notifications</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Add/Edit Task Modal -->
+    <div class="modal-overlay hidden" id="task-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">Create New Task</h2>
+                <button class="btn-close" id="btn-close-modal"><i class='bx bx-x'></i></button>
+            </div>
+            <form id="task-form">
+                <input type="hidden" id="task-id">
+                
+                <div class="form-group">
+                    <label for="task-title">Task Title</label>
+                    <input type="text" id="task-title" placeholder="e.g., Complete project report" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="task-desc">Notes / Description (Optional)</label>
+                    <textarea id="task-desc" placeholder="Add some details about this task..." rows="2"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Sub-tasks <span class="label-hint">(Hit Enter to add)</span></label>
+                    <div class="subtask-input-group">
+                        <input type="text" id="subtask-input" placeholder="Add a sub-step...">
+                        <button type="button" id="btn-add-subtask" class="btn-icon"><i class='bx bx-plus'></i></button>
+                    </div>
+                    <ul id="modal-subtask-list" class="modal-subtask-list">
+                        <!-- Subtasks injected here -->
+                    </ul>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-date">Due Date</label>
+                        <input type="date" id="task-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-time">Due Time</label>
+                        <input type="time" id="task-time">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-priority">Priority</label>
+                        <select id="task-priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-category">Category</label>
+                        <select id="task-category">
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Study">Study</option>
+                            <option value="Health">Health</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-ghost" id="btn-cancel-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirm-modal" class="modal-overlay hidden">
+        <div class="modal-content confirm-modal-content">
+            <div class="confirm-icon-container">
+                <i class='bx bx-help-circle'></i>
+            </div>
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p id="confirm-message">This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="btn-ghost" id="confirm-cancel-btn">Cancel</button>
+                <button class="btn-primary" id="confirm-ok-btn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Social Login Mockup Overlay -->
+    <div id="social-auth-overlay" class="modal-overlay hidden">
+        <div class="modal-content confirm-modal-content" style="max-width: 420px; border: 1px solid rgba(99, 102, 241, 0.25);">
+            <div class="modal-header" style="margin-bottom: 20px; justify-content: center; text-align: center; display: flex; flex-direction: column; align-items: center;">
+                <div class="confirm-icon-container" style="background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.2); width: 56px; height: 56px; font-size: 26px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1.5px solid;" id="social-provider-icon-box">
+                    <i class='bx bxl-google' id="social-provider-icon"></i>
+                </div>
+                <h2 style="font-size: 22px; font-weight: 700; font-family: 'Outfit', sans-serif;" id="social-auth-title">Sign in with Google</h2>
+                <p style="font-size: 13px; color: var(--cf-text-secondary); margin-top: 4px;">to continue to <strong style="color: var(--cf-brand-secondary);">Taskify</strong></p>
+            </div>
+            
+            <!-- Custom Mock Account Form inside Modal -->
+            <div id="custom-mock-form" style="margin-bottom: 24px; text-align: left; background: rgba(255,255,255,0.01); border: 1px solid var(--cf-border); padding: 16px; border-radius: var(--radius-md); width: 100%;">
+                <h4 style="font-size: 13px; font-weight: 700; margin-bottom: 12px; color: var(--cf-text-primary); font-family: 'Outfit', sans-serif;">Enter Simulated Credentials</h4>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">SIMULATED FULL NAME</label>
+                    <input type="text" id="mock-custom-name" placeholder="E.g., John Doe" style="padding: 8px 12px; font-size: 13px; width: 100%;">
+                </div>
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label style="font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;">SIMULATED EMAIL ADDRESS</label>
+                    <input type="email" id="mock-custom-email" placeholder="E.g., user@example.com" style="padding: 8px 12px; font-size: 13px; width: 100%;">
+                </div>
+                <button class="btn-primary" onclick="submitCustomMockAccount()" style="padding: 10px 16px; font-size: 13px; width: 100%; justify-content: center;">Continue to Dashboard</button>
+            </div>
+            
+            <button class="btn-ghost" onclick="closeSocialAuth()" style="width: 100%; justify-content: center; font-family: 'Outfit', sans-serif; font-weight: 600;">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
